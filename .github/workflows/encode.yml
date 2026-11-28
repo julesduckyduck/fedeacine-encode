@@ -1,1 +1,31 @@
-asd
+name: encode
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "slug de la película (ej. mi-corto)"
+        required: true
+      source:
+        description: "ruta del master en el bucket de masters (ej. mi-corto/master.mp4)"
+        required: true
+
+jobs:
+  encode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Codificar y subir
+        env:
+          SLUG: ${{ inputs.slug }}
+          SOURCE: ${{ inputs.source }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_MASTERS_BUCKET: ${{ secrets.R2_MASTERS_BUCKET }}
+          VIDEO_MASTER_KEY: ${{ secrets.VIDEO_MASTER_KEY }}
+        run: bash encode.sh
